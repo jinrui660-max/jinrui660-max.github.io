@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💖 专属约会邀请函</title>
+    <style>
+        :root {
+            --pink-light: #fff0f5;
+            --pink: #ffb6c1;
+            --pink-dark: #e75480;
+            --rose: #ff69b4;
+            --white: #ffffff;
+            --shadow: 0 20px 60px rgba(231, 84, 128, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 30%, #f48fb1 60%, #fce4ec 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 12s ease infinite;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientShift {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            25% {
+                background-position: 100% 0%;
+            }
+            50% {
+                background-position: 100% 100%;
+            }
+            75% {
+                background-position: 0% 100%;
+            }
+        }
+
+        /* 漂浮粒子 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 24px;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border-radius: 40px;
+            padding: 40px 30px;
+            box-shadow: var(--shadow), 0 0 0 2px rgba(255, 255, 255, 0.5) inset;
+            border: 1.5px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* 屏幕切换 */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            animation: fadeSlideIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 标题 */
+        .title {
+            font-size: 2.2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e75480, #ff69b4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #c48090;
+            font-size: 1.05em;
+            margin-bottom: 24px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        /* 按钮 */
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            position: relative;
+            min-height: 60px;
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            outline: none;
+            white-space: nowrap;
+        }
+
+        .btn-accept {
+            background: linear-gradient(135deg, #ff69b4, #e75480);
+            color: white;
+            box-shadow: 0 10px 30px rgba(231, 84, 128, 0.4);
+            font-size: 1.25em;
+            padding: 16px 44px;
+        }
+
+        .btn-accept:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(231, 84, 128, 0.55);
+        }
+
+        .btn-accept:active {
+            transform: scale(0.96);
+        }
+
+        .btn-reject {
+            background: rgba(180, 180, 180, 0.25);
+            color: #999;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(180, 180, 180, 0.3);
+            position: relative;
+            cursor: pointer;
+            transition: left 0.15s cubic-bezier(0.25, 0.8, 0.25, 1.2),
+                top 0.15s cubic-bezier(0.25, 0.8, 0.25, 1.2),
+                transform 0.1s ease;
+            z-index: 100;
+        }
+
+        .btn-reject:hover {
+            background: rgba(200, 200, 200, 0.35);
+        }
+
+        .btn-reject.running {
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: rotate(0deg);
+            }
+            25% {
+                transform: rotate(-8deg);
+            }
+            50% {
+                transform: rotate(8deg);
+            }
+            75% {
+                transform: rotate(-5deg);
+            }
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.7);
+            color: #e75480;
+            border: 2px solid #ffb6c1;
+            font-size: 0.95em;
+            padding: 11px 26px;
+        }
+
+        .btn-secondary:hover {
+            background: #fff0f5;
+            border-color: #e75480;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff69b4, #e75480);
+            color: white;
+            box-shadow: 0 8px 25px rgba(231, 84, 128, 0.35);
+            font-size: 1.05em;
+            padding: 13px 32px;
+        }
+
+        .btn-custom {
+            background: rgba(255, 255, 255, 0.6);
+            color: #e75480;
+            border: 2px dashed #ffb6c1;
+            font-size: 0.9em;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-custom:hover {
+            background: #fff0f5;
+            border-style: solid;
+            border-color: #e75480;
+        }
+
+        /* 选择卡片 */
+        .section-label {
+            color: #b34868;
+            font-weight: 600;
+            font-size: 0.95em;
+            margin: 14px 0 8px;
+            letter-spacing: 1px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .card-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 6px;
+            width: 100%;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 182, 193, 0.4);
+            border-radius: 25px;
+            padding: 11px 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            color: #b34868;
+            font-size: 0.9em;
+            user-select: none;
+        }
+
+        .card:hover {
+            border-color: #ff69b4;
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .card.selected {
+            background: linear-gradient(135deg, #ff69b4, #e75480);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 20px rgba(231, 84, 128, 0.4);
+            transform: translateY(-2px);
+            font-weight: 600;
+        }
+
+        .card.custom-card {
+            background: rgba(255, 240, 245, 0.8);
+            border: 2px dashed #ffb6c1;
+            color: #e75480;
+            font-style: italic;
+        }
+
+        .card.custom-card.selected {
+            background: linear-gradient(135deg, #f8a4c8, #e75480);
+            border-style: solid;
+            font-style: normal;
+        }
+
+        /* 自定义输入弹窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 25px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-box h3 {
+            color: #e75480;
+            margin-bottom: 16px;
+            font-size: 1.2em;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 30px;
+            border: 2px solid #ffb6c1;
+            font-size: 1em;
+            color: #b34868;
+            outline: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .modal-box input:focus {
+            border-color: #e75480;
+            box-shadow: 0 0 0 4px rgba(231, 84, 128, 0.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .btn-modal-cancel {
+            background: #f0f0f0;
+            color: #999;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .btn-modal-confirm {
+            background: linear-gradient(135deg, #ff69b4, #e75480);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        /* 时间选择 */
+        .time-selector {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            justify-content: center;
+            margin: 8px 0 18px;
+        }
+
+        .time-selector select {
+            padding: 11px 18px;
+            border-radius: 30px;
+            border: 2px solid #ffb6c1;
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 1em;
+            color: #b34868;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            text-align: center;
+            appearance: none;
+            -webkit-appearance: none;
+            transition: all 0.3s;
+        }
+
+        .time-selector select:focus {
+            border-color: #e75480;
+            box-shadow: 0 0 0 4px rgba(231, 84, 128, 0.1);
+        }
+
+        .time-colon {
+            font-size: 1.5em;
+            color: #e75480;
+            font-weight: 700;
+        }
+
+        /* 汇总卡片 */
+        .summary-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            padding: 22px 18px;
+            width: 100%;
+            border: 2px dashed #ffb6c1;
+            margin: 14px 0 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 8px;
+            border-bottom: 1px solid rgba(255, 182, 193, 0.4);
+            color: #5c3d4e;
+            font-size: 0.95em;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: #b34868;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: #e75480;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-word;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .emoji-large {
+            font-size: 55px;
+            margin-bottom: 8px;
+            animation: bounce 2s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .hint-text {
+            margin-top: 18px;
+            color: #c48090;
+            font-size: 0.85em;
+            animation: pulse 2s ease infinite;
+        }
+
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 0.6;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 400px) {
+            .container {
+                padding: 24px 16px;
+                border-radius: 30px;
+            }
+            .title {
+                font-size: 1.7em;
+            }
+            .btn {
+                padding: 12px 24px;
+                font-size: 1em;
+            }
+            .btn-accept {
+                padding: 14px 30px;
+                font-size: 1.1em;
+            }
+            .card {
+                padding: 9px 13px;
+                font-size: 0.82em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 漂浮粒子 -->
+    <div class="particles" id="particles"></div>
+
+    <!-- 自定义输入弹窗 -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modal-title">✏️ 自定义输入</h3>
+            <input type="text" id="modal-input" placeholder="请输入你的想法..." maxlength="30">
+            <div class="modal-buttons">
+                <button class="btn-modal-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-modal-confirm" onclick="confirmCustom()">确定 💕</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container" id="main-container">
+        <!-- 屏幕1：邀请 -->
+        <div class="screen active" id="screen-invite">
+            <div class="emoji-large">💌</div>
+            <div class="title">孙俞洁大人</div>
+            <div class="subtitle">今天愿意和我约会吗？</div>
+            <div class="btn-group" id="invite-btn-group">
+                <button class="btn btn-accept" onclick="goToDateTime()">
+                    💗 接受
+                </button>
+                <button class="btn btn-reject" id="btn-reject">
+                    😢 拒绝
+                </button>
+            </div>
+            <p class="hint-text">✨ 你永远抓不到拒绝按钮 ✨</p>
+        </div>
+
+        <!-- 屏幕2：日期时间 -->
+        <div class="screen" id="screen-datetime">
+            <div class="emoji-large">📅</div>
+            <div class="title">选个日子</div>
+            <div class="subtitle">约会日期 & 开始时间</div>
+            <div class="section-label">📆 选择日期</div>
+            <div class="card-grid" id="date-grid"></div>
+            <div class="section-label">⏰ 开始时间</div>
+            <div class="time-selector">
+                <select id="hour-select"></select>
+                <span class="time-colon">:</span>
+                <select id="minute-select"></select>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToInvite()">← 返回</button>
+                <button class="btn btn-primary" onclick="goToPlace()">下一步 💞</button>
+            </div>
+        </div>
+
+        <!-- 屏幕3：地点和项目 -->
+        <div class="screen" id="screen-place">
+            <div class="emoji-large">📍</div>
+            <div class="title">约会地点</div>
+            <div class="subtitle">想去哪里呢？</div>
+            <div class="card-grid" id="place-grid"></div>
+            <div class="section-label" style="margin-top:6px;">🎠 约会项目</div>
+            <div class="card-grid" id="activity-grid"></div>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToDateTime()">← 返回</button>
+                <button class="btn btn-primary" onclick="generateSummary()">✨ 生成汇总表</button>
+            </div>
+        </div>
+
+        <!-- 屏幕4：汇总表 -->
+        <div class="screen" id="screen-summary">
+            <div class="emoji-large">💖</div>
+            <div class="title">约会邀请函</div>
+            <div class="subtitle">专属甜蜜汇总</div>
+            <div class="summary-card" id="summary-content"></div>
+            <p style="color:#e75480; font-weight:600; margin:6px 0;">期待与你共度美好时光 💕</p>
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" onclick="goToPlace()">← 返回修改</button>
+                <button class="btn btn-accept" onclick="showFinalLove()" style="font-size:0.95em; padding:13px 28px;">
+                    💗 确认约会
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ 数据配置 ============
+        const dateOptions = ['明天', '后天', '这周六', '这周日', '下周五', '下周六'];
+        const placeOptions = ['电影院 🎬', '游乐园 🎡', '海边 🌊', '咖啡厅 ☕', '公园 🌸', '西餐厅 🍷', '书店 📚', '天台看星星 ✨'];
+        const activityOptions = ['看电影', '散步聊天', '吃大餐', '看日落', '拍情侣照', '一起做手工', '打游戏', '随便逛逛'];
+
+        // ============ 状态管理 ============
+        const state = {
+            selectedDate: null,
+            selectedHour: '14',
+            selectedMinute: '00',
+            selectedPlace: null,
+            selectedActivity: null,
+            // 自定义值存储
+            customDate: null,
+            customPlace: null,
+            customActivity: null,
+        };
+
+        // 弹窗相关状态
+        let modalCallback = null;
+        let modalType = null;
+
+        // ============ 弹窗逻辑 ============
+        function openModal(title, placeholder, callback, type) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-input').placeholder = placeholder;
+            document.getElementById('modal-input').value = '';
+            document.getElementById('modal-overlay').classList.add('show');
+            document.getElementById('modal-input').focus();
+            modalCallback = callback;
+            modalType = type;
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('show');
+            modalCallback = null;
+            modalType = null;
+        }
+
+        function confirmCustom() {
+            const input = document.getElementById('modal-input').value.trim();
+            if (!input) {
+                alert('请输入内容哦 💕');
+                return;
+            }
+            if (modalCallback) {
+                modalCallback(input);
+            }
+            closeModal();
+        }
+
+        // 点击弹窗遮罩关闭
+        document.getElementById('modal-overlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // 回车确认
+        document.getElementById('modal-input').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                confirmCustom();
+            }
+        });
+
+        // ============ 屏幕切换 ============
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToInvite() {
+            showScreen('screen-invite');
+            bindRejectButton();
+        }
+
+        function goToDateTime() {
+            showScreen('screen-datetime');
+            renderDateTimeScreen();
+        }
+
+        function goToPlace() {
+            state.selectedHour = document.getElementById('hour-select').value;
+            state.selectedMinute = document.getElementById('minute-select').value;
+            showScreen('screen-place');
+            renderPlaceScreen();
+        }
+
+        function generateSummary() {
+            // 获取最终选择的日期（优先自定义）
+            const finalDate = state.customDate || state.selectedDate;
+            const finalPlace = state.customPlace || state.selectedPlace;
+            const finalActivity = state.customActivity || state.selectedActivity;
+
+            if (!finalDate) {
+                alert('请先选择一个日期哦 💕');
+                return;
+            }
+            if (!finalPlace) {
+                alert('请选择一个约会地点哦 💕');
+                return;
+            }
+            if (!finalActivity) {
+                alert('请选择一个约会项目哦 💕');
+                return;
+            }
+            renderSummary(finalDate, finalPlace, finalActivity);
+            showScreen('screen-summary');
+        }
+
+        // ============ 渲染日期时间屏 ============
+        function renderDateTimeScreen() {
+            const dateGrid = document.getElementById('date-grid');
+            dateGrid.innerHTML = '';
+
+            // 渲染预设日期选项
+            dateOptions.forEach(date => {
+                const card = document.createElement('div');
+                const isSelected = state.customDate === null && state.selectedDate === date;
+                card.className = 'card' + (isSelected ? ' selected' : '');
+                card.textContent = date;
+                card.onclick = () => {
+                    state.selectedDate = date;
+                    state.customDate = null; // 清除自定义
+                    renderDateTimeScreen();
+                };
+                dateGrid.appendChild(card);
+            });
+
+            // 渲染自定义日期选项
+            const customCard = document.createElement('div');
+            const hasCustomDate = state.customDate !== null;
+            customCard.className = 'card custom-card' + (hasCustomDate ? ' selected' : '');
+            customCard.textContent = hasCustomDate ? state.customDate : '✏️ 自定义日期...';
+            customCard.onclick = () => {
+                openModal('📅 自定义日期', '输入你想要的日期...', (value) => {
+                    state.customDate = value;
+                    state.selectedDate = null; // 清除预设选择
+                    renderDateTimeScreen();
+                }, 'date');
+            };
+            dateGrid.appendChild(customCard);
+
+            // 时间选择器
+            const hourSelect = document.getElementById('hour-select');
+            const minuteSelect = document.getElementById('minute-select');
+            hourSelect.innerHTML = '';
+            minuteSelect.innerHTML = '';
+            for (let h = 8; h <= 22; h++) {
+                const val = h.toString().padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                if (val === state.selectedHour) opt.selected = true;
+                hourSelect.appendChild(opt);
+            }
+            for (let m = 0; m < 60; m += 15) {
+                const val = m.toString().padStart(2, '0');
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.textContent = val;
+                if (val === state.selectedMinute) opt.selected = true;
+                minuteSelect.appendChild(opt);
+            }
+        }
+
+        // ============ 渲染地点和项目屏 ============
+        function renderPlaceScreen() {
+            const placeGrid = document.getElementById('place-grid');
+            const activityGrid = document.getElementById('activity-grid');
+            placeGrid.innerHTML = '';
+            activityGrid.innerHTML = '';
+
+            // 渲染地点选项
+            placeOptions.forEach(place => {
+                const card = document.createElement('div');
+                const isSelected = state.customPlace === null && state.selectedPlace === place;
+                card.className = 'card' + (isSelected ? ' selected' : '');
+                card.textContent = place;
+                card.onclick = () => {
+                    state.selectedPlace = place;
+                    state.customPlace = null;
+                    renderPlaceScreen();
+                };
+                placeGrid.appendChild(card);
+            });
+
+            // 自定义地点
+            const customPlaceCard = document.createElement('div');
+            const hasCustomPlace = state.customPlace !== null;
+            customPlaceCard.className = 'card custom-card' + (hasCustomPlace ? ' selected' : '');
+            customPlaceCard.textContent = hasCustomPlace ? state.customPlace : '✏️ 自定义地点...';
+            customPlaceCard.onclick = () => {
+                openModal('📍 自定义地点', '输入你想去的地方...', (value) => {
+                    state.customPlace = value;
+                    state.selectedPlace = null;
+                    renderPlaceScreen();
+                }, 'place');
+            };
+            placeGrid.appendChild(customPlaceCard);
+
+            // 渲染项目选项
+            activityOptions.forEach(activity => {
+                const card = document.createElement('div');
+                const isSelected = state.customActivity === null && state.selectedActivity === activity;
+                card.className = 'card' + (isSelected ? ' selected' : '');
+                card.textContent = activity;
+                card.onclick = () => {
+                    state.selectedActivity = activity;
+                    state.customActivity = null;
+                    renderPlaceScreen();
+                };
+                activityGrid.appendChild(card);
+            });
+
+            // 自定义项目
+            const customActivityCard = document.createElement('div');
+            const hasCustomActivity = state.customActivity !== null;
+            customActivityCard.className = 'card custom-card' + (hasCustomActivity ? ' selected' : '');
+            customActivityCard.textContent = hasCustomActivity ? state.customActivity : '✏️ 自定义项目...';
+            customActivityCard.onclick = () => {
+                openModal('🎠 自定义项目', '输入你想做的活动...', (value) => {
+                    state.customActivity = value;
+                    state.selectedActivity = null;
+                    renderPlaceScreen();
+                }, 'activity');
+            };
+            activityGrid.appendChild(customActivityCard);
+        }
+
+        // ============ 渲染汇总表 ============
+        function renderSummary(finalDate, finalPlace, finalActivity) {
+            const summaryContent = document.getElementById('summary-content');
+            const isCustomDate = state.customDate !== null;
+            const isCustomPlace = state.customPlace !== null;
+            const isCustomActivity = state.customActivity !== null;
+
+            summaryContent.innerHTML = `
+                <div class="summary-row">
+                    <span class="summary-label">📅 约会日期</span>
+                    <span class="summary-value">${finalDate} ${isCustomDate ? '💫' : ''}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">⏰ 开始时间</span>
+                    <span class="summary-value">${state.selectedHour}:${state.selectedMinute}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">📍 约会地点</span>
+                    <span class="summary-value">${finalPlace} ${isCustomPlace ? '💫' : ''}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">🎠 约会项目</span>
+                    <span class="summary-value">${finalActivity} ${isCustomActivity ? '💫' : ''}</span>
+                </div>
+            `;
+        }
+
+        // ============ 拒绝按钮逃跑逻辑 ============
+        let runawayTimer = null;
+        let isRunning = false;
+
+        function getRandomPosition(btn) {
+            const btnWidth = btn.offsetWidth;
+            const btnHeight = btn.offsetHeight;
+            const padding = 20;
+            const maxX = window.innerWidth - btnWidth - padding;
+            const maxY = window.innerHeight - btnHeight - padding;
+            const minX = padding;
+            const minY = padding;
+            return {
+                x: Math.floor(Math.random() * (maxX - minX)) + minX,
+                y: Math.floor(Math.random() * (maxY - minY)) + minY,
+            };
+        }
+
+        function runAway(btn) {
+            if (isRunning) return;
+            isRunning = true;
+
+            btn.classList.add('running');
+            setTimeout(() => btn.classList.remove('running'), 300);
+
+            if (btn.parentElement && btn.parentElement.id !== 'body') {
+                const rect = btn.getBoundingClientRect();
+                document.body.appendChild(btn);
+                btn.style.position = 'fixed';
+                btn.style.left = rect.left + 'px';
+                btn.style.top = rect.top + 'px';
+                btn.style.zIndex = '9999';
+                btn.style.margin = '0';
+            }
+
+            const currentLeft = parseFloat(btn.style.left) || btn.getBoundingClientRect().left;
+            const currentTop = parseFloat(btn.style.top) || btn.getBoundingClientRect().top;
+            let newPos;
+            let attempts = 0;
+            do {
+                newPos = getRandomPosition(btn);
+                attempts++;
+            } while (
+                Math.abs(newPos.x - currentLeft) < 120 &&
+                Math.abs(newPos.y - currentTop) < 120 &&
+                attempts < 20
+            );
+
+            btn.style.left = newPos.x + 'px';
+            btn.style.top = newPos.y + 'px';
+
+            clearTimeout(runawayTimer);
+            runawayTimer = setTimeout(() => {
+                isRunning = false;
+            }, 150);
+        }
+
+        function bindRejectButton() {
+            const rejectBtn = document.getElementById('btn-reject');
+            if (!rejectBtn) return;
+
+            const newBtn = rejectBtn.cloneNode(true);
+            rejectBtn.parentNode.replaceChild(newBtn, rejectBtn);
+
+            newBtn.addEventListener('mouseenter', function(e) {
+                runAway(this);
+            });
+            newBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                runAway(this);
+            });
+            newBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                runAway(this);
+            });
+        }
+
+        // ============ 最终确认 ============
+        function showFinalLove() {
+            const finalDate = state.customDate || state.selectedDate;
+            alert(`💖 约会已确认！\n\n📅 ${finalDate}\n⏰ ${state.selectedHour}:${state.selectedMinute}\n\n期待与你共度浪漫时光~\n我会准时来接你！🥰`);
+        }
+
+        // ============ 粒子背景 ============
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const emojis = ['💕', '🌸', '✨', '💖', '🩷', '💗', '🌷', '💝', '🎀', '💞'];
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('span');
+                particle.className = 'particle';
+                particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 8 + 6) + 's';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.fontSize = (Math.random() * 20 + 14) + 'px';
+                container.appendChild(particle);
+            }
+        }
+
+        // ============ 窗口大小改变 ============
+        window.addEventListener('resize', () => {
+            const rejectBtn = document.getElementById('btn-reject');
+            if (rejectBtn && rejectBtn.style.position === 'fixed') {
+                const btnWidth = rejectBtn.offsetWidth;
+                const btnHeight = rejectBtn.offsetHeight;
+                let left = parseFloat(rejectBtn.style.left);
+                let top = parseFloat(rejectBtn.style.top);
+                if (left + btnWidth > window.innerWidth) {
+                    left = window.innerWidth - btnWidth - 20;
+                    rejectBtn.style.left = left + 'px';
+                }
+                if (top + btnHeight > window.innerHeight) {
+                    top = window.innerHeight - btnHeight - 20;
+                    rejectBtn.style.top = top + 'px';
+                }
+                if (left < 0) rejectBtn.style.left = '20px';
+                if (top < 0) rejectBtn.style.top = '20px';
+            }
+        });
+
+        // ============ 初始化 ============
+        function init() {
+            createParticles();
+            renderDateTimeScreen();
+            renderPlaceScreen();
+            bindRejectButton();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
